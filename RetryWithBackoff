@@ -1,0 +1,36 @@
+class RetryWithBackoff {
+
+    // Method to simulate a task
+    static boolean performTask() {
+        double random = Math.random(); // Simulate flaky task
+        return random > 0.7; // 30% chance of success
+    }
+
+    // Retry method with exponential backoff
+    static void retryTask(int maxRetries, int baseTime) {
+        int retryCount = 0;
+        while (retryCount < maxRetries) {
+            System.out.println("Attempt #" + (retryCount + 1));
+            if (performTask()) {
+                System.out.println("Task succeeded!");
+                return;
+            } else {
+                retryCount++;
+                int waitTime = (int) Math.pow(2, retryCount) * baseTime;
+                System.out.println("Task failed, retrying after " + waitTime + " seconds...");
+                try {
+                    Thread.sleep(waitTime * 1000); // Convert to milliseconds
+                } catch (InterruptedException e) {
+                    System.out.println("Thread interrupted");
+                }
+            }
+        }
+        System.out.println("Task failed after " + maxRetries + " attempts.");
+    }
+
+    public static void main(String[] args) {
+        int maxRetries = 5;  // maximum retries
+        int baseTime = 1;    // base time in seconds
+        retryTask(maxRetries, baseTime);
+    }
+}
